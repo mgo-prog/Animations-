@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Banque d’animations – Sciences 6e</title>
+<style>
+:root{--tp:#1f1f1e;--ts:#6b6a65;--bg:#fff;--bd:#c9c7bf;--ac:#378ADD;--wm:#D85A30;--gr:#639922;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--tp:#ececea;--ts:#a3a19a;--bg:#1f1f1e;--bd:#4a4945}}
+:root[data-theme="dark"]{--tp:#ececea;--ts:#a3a19a;--bg:#1f1f1e;--bd:#4a4945}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--tp);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:780px;margin:auto;padding:16px}
+h1{font-size:20px;font-weight:500;margin:0 0 10px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+button{background:none;color:var(--tp);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--ts)}button.on{border-color:var(--tp);font-weight:500}
+svg{width:100%;display:block}
+.t{font-size:13px;fill:var(--ts)}
+#ctl{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:6px 0;font-size:14px}
+#ctl label{display:flex;align-items:center;gap:8px}#ctl input{width:170px}
+h2{font-size:16px;font-weight:500;margin:8px 0 0}
+#cap{font-size:14px;color:var(--ts);margin:2px 0 0;min-height:44px}
+</style></head><body><main>
+<h1>Banque d’animations – Sciences 6e</h1>
+<nav id="nav"></nav>
+<div id="bar" style="display:flex;gap:12px;align-items:center;margin-bottom:8px;font-size:14px"><label><input type="checkbox" id="gm"> Mode devinette (mot en « tion »)</label><button id="rv" style="display:none">Révéler le mot</button></div>
+<svg id="s" viewBox="0 0 680 320" role="img" aria-label="Animation scientifique"></svg>
+<div id="ctl"></div>
+<h2 id="ti"></h2><p id="cap"></p>
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('s');
+const E=(t,a={},p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const L=(x1,y1,x2,y2,a={},p=svg)=>E('line',{x1,y1,x2,y2,stroke:'var(--tp)','stroke-width':1.5,'stroke-linecap':'round',...a},p);
+const X=(x,y,s,a='middle',p=svg)=>{const e=E('text',{x,y,class:'t','text-anchor':a},p);e.textContent=s;return e};
+const C=(x,y,r,a={},p=svg)=>E('circle',{cx:x,cy:y,r,fill:'none',stroke:'var(--tp)','stroke-width':1.5,...a},p);
+const EL=(x,y,rx,ry,a={},p=svg)=>E('ellipse',{cx:x,cy:y,rx,ry,fill:'none',stroke:'var(--tp)','stroke-width':1.5,...a},p);
+const lerp=(a,b,k)=>a+(b-a)*k,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const arrow=(x1,y,x2)=>{L(x1,y,x2,y);L(x2,y,x2-8,y-5);L(x2,y,x2-8,y+5)};
+let seed=3;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+
+const NM=['clou en fer','mine de crayon','pièce en cuivre','règle en plastique','morceau de bois','verre'];
+const LOOP='M150 150 V80 H530 V250 H150 V180Z';
+function circ(o){E('path',{d:'M150 150 V80 H530 V143 M530 187 V250 H370 M300 250 H150 V180',fill:'none',stroke:'var(--tp)','stroke-width':1.5,'stroke-linejoin':'round'});
+L(135,150,165,150,{'stroke-width':3});L(143,180,157,180,{'stroke-width':3});X(180,150,'+','start');X(180,192,'−','start');X(120,170,'pile','end');
+o.gl=C(530,165,22,{fill:'var(--wm)',stroke:'none'});C(530,165,22);L(515,150,545,180);L(545,150,515,180);X(575,170,'lampe','start');
+o.lp=E('path',{d:LOOP,fill:'none'});o.len=o.lp.getTotalLength();o.u=0;
+o.ds=[...Array(14).keys()].map(()=>C(0,0,4,{fill:'var(--wm)',stroke:'none'}));C(300,250,4,{fill:'var(--tp)'});C(370,250,4,{fill:'var(--tp)'})}
+function flow(o,on,dt){if(on)o.u=(o.u+dt*.1)%1;o.ds.forEach((e,i)=>{const p=o.lp.getPointAtLength(((o.u+i/14)%1)*o.len);e.setAttribute('cx',p.x);e.setAttribute('cy',p.y);e.style.opacity=on?1:0});o.gl.style.opacity=lerp(+o.gl.style.opacity||0,on?.55:0,.1)}
+const A=[
+{n:'Matière',t:'Changements d’état de l’eau',
+c:[{k:'T',l:'Température',min:-20,max:120,v:20,s:1,f:v=>v+' °C',auto:1}],
+init(){L(150,40,150,290);L(150,290,530,290);L(530,40,530,290);
+this.p=[];for(let r=0;r<5;r++)for(let c=0;c<8;c++){const ox=222+c*38+(r%2)*19,oy=145+r*30;
+this.p.push({e:C(ox,oy,11),ox,oy,jx:ox+(R()-.5)*14,jy:oy+(R()-.5)*14,gx:175+R()*330,gy:60+R()*215,x:ox,y:oy,a:1,ph:R()*6,f:1.5+R()*2})}},
+tick(t,dt,v){const K=v.T,s=K<=0?0:K<100?1:2;
+this.p.forEach(p=>{const[tx,ty,ta]=[[p.ox,p.oy,1.2],[p.jx,p.jy,5],[p.gx,p.gy,16]][s];
+p.x=lerp(p.x,tx,.06);p.y=lerp(p.y,ty,.06);p.a=lerp(p.a,ta,.06);
+p.e.setAttribute('cx',p.x+p.a*Math.sin(t*p.f+p.ph));p.e.setAttribute('cy',p.y+p.a*Math.cos(t*p.f*1.3+p.ph));
+p.e.style.stroke=s==0?'var(--ac)':s==2?'var(--wm)':'var(--tp)'});
+return['Solide : particules rangées et serrées, elles vibrent sur place.','Liquide : particules serrées mais désordonnées, elles glissent les unes sur les autres.','Gaz : particules très éloignées et très agitées.'][s]+(Math.abs(K)<1||Math.abs(K-100)<1?' À cette température, l’eau change d’état.':'')}},
+
+{n:'Signaux',t:'Circuit électrique simple',
+c:[{k:'sw',l:'Interrupteur',min:0,max:1,v:0,s:1,f:v=>v?'fermé':'ouvert'}],
+init(){circ(this);this.sw=L(300,250,360,222,{'stroke-width':2.5});X(335,282,'interrupteur')},
+tick(t,dt,v){const on=v.sw==1;this.sw.setAttribute('x2',on?370:360);this.sw.setAttribute('y2',on?250:222);flow(this,on,dt);
+return on?'Interrupteur fermé : le circuit est fermé, un courant électrique circule dans la boucle et la lampe brille. Par convention, le courant sort de la borne + de la pile.':'Interrupteur ouvert : le circuit est ouvert, le courant ne circule pas, la lampe reste éteinte.'}},
+
+{n:'Signaux',t:'Conducteurs et isolants',
+c:[{k:'m',l:'Matériau testé',min:0,max:5,v:0,s:1,f:v=>NM[v]}],
+init(){circ(this);L(300,250,310,250);L(360,250,370,250);E('rect',{x:310,y:238,width:50,height:24,fill:'none',stroke:'var(--ac)','stroke-width':2});this.nl=X(335,282,'')},
+tick(t,dt,v){const on=v.m<3;this.nl.textContent=NM[v.m];flow(this,on,dt);
+return'Le matériau « '+NM[v.m]+' » est un '+(on?'conducteur : le courant circule et la lampe brille.':'isolant : le courant ne passe pas et la lampe reste éteinte.')}},
+
+{n:'Cycle de vie',t:'Cycle de vie du papillon',
+c:[{k:'sp',l:'Vitesse',min:1,max:5,v:2,s:1,f:v=>v}],
+init(){const xs=[95,255,415,575];this.g=xs.map(x=>E('g',{transform:`translate(${x},130)`}));
+C(0,0,10,{},this.g[0]);for(let i=0;i<5;i++)C(-28+i*14,0,7,{},this.g[1]);
+EL(0,0,10,22,{},this.g[2]);L(-10,-8,10,-8,{},this.g[2]);L(-9,6,9,6,{},this.g[2]);
+EL(-18,-10,16,10,{transform:'rotate(-25 -18 -10)'},this.g[3]);EL(18,-10,16,10,{transform:'rotate(25 18 -10)'},this.g[3]);EL(-14,12,12,8,{},this.g[3]);EL(14,12,12,8,{},this.g[3]);EL(0,0,4,16,{},this.g[3]);
+['œuf','chenille','chrysalide','papillon adulte'].forEach((s,i)=>X(xs[i],190,s));
+for(let i=0;i<3;i++)arrow(xs[i]+45,130,xs[i+1]-45);
+E('path',{d:'M575 215 V262 H95 V220',fill:'none',stroke:'var(--tp)','stroke-width':1.5});L(95,220,89,229);L(95,220,101,229);
+X(335,285,'reproduction : une nouvelle génération commence')},
+tick(t,dt,v){const a=Math.floor(t*v.sp*.4)%4;this.g.forEach((g,i)=>{g.style.opacity=i==a?1:.25;g.children[0]&&0});
+const s=1+.08*Math.sin(t*5);this.g[a].setAttribute('transform',`translate(${[95,255,415,575][a]},130) scale(${s})`);
+this.g.forEach((g,i)=>{if(i!=a)g.setAttribute('transform',`translate(${[95,255,415,575][i]},130)`)});
+return['Œuf : pondu par la femelle.','Chenille : elle mange beaucoup et grandit.','Chrysalide : l’organisme se transforme.','Papillon adulte : il se reproduit, le cycle recommence.'][a]}},
+
+{n:'Environnement',t:'Chaîne alimentaire',
+c:[{k:'n',l:'Nombre de lapins',min:0,max:8,v:3,s:1,f:v=>v}],
+init(){const xs=[110,340,570];
+[-12,0,12].forEach(d=>{L(110+d,150,110+d+(d?d/3:0),118,{stroke:'var(--gr)','stroke-width':2.5})});
+EL(340,135,26,16);C(364,122,9);EL(360,100,4,10,{});EL(369,100,4,10,{});
+EL(570,135,30,15);C(603,125,10);E('polygon',{points:'596,118 600,102 606,116',fill:'none',stroke:'var(--tp)','stroke-width':1.5});L(540,130,520,110);
+['herbe','lapin','renard'].forEach((s,i)=>X(xs[i],185,s));
+arrow(165,130,285);arrow(395,130,515);
+this.dots=[0,1,2,3,4,5].map(i=>C(0,0,4,{fill:'var(--wm)',stroke:'none'}));
+this.cg=E('g');this.last=-1;X(110,262,'quantité');},
+tick(t,dt,v){this.dots.forEach((e,i)=>{const k=(i%3)/3,u=(t*.4+k)%1,x0=i<3?165:395,w=120;e.setAttribute('cx',x0+u*w);e.setAttribute('cy',130)});
+if(v.n!=this.last){this.last=v.n;this.cg.innerHTML='';[[110,Math.round(14-v.n*1.5),'var(--gr)'],[340,v.n,'var(--ts)'],[570,Math.round(v.n/3),'var(--wm)']].forEach(([x,n,col])=>{for(let i=0;i<n;i++)C(x-35+(i%8)*10,222+Math.floor(i/8)*12,4,{fill:col,stroke:'none'},this.cg)})}
+return'Les flèches signifient « est mangé par » : la matière passe d’un être vivant à un autre. Plus il y a de lapins, moins il reste d’herbe, et plus les renards trouvent de nourriture.'}},
+
+{n:'Alimentation',t:'Le trajet des aliments dans le tube digestif',
+c:[{k:'sp',l:'Vitesse',min:1,max:5,v:2,s:1,f:v=>v}],
+init(){const d='M50 60 H240 Q300 60 300 120 Q300 180 240 180 H440 Q500 180 500 240 Q500 290 440 290 H200';
+this.P=E('path',{d,fill:'none',stroke:'var(--tp)','stroke-width':30,'stroke-linecap':'round'});E('path',{d,fill:'none',stroke:'var(--bg)','stroke-width':27,'stroke-linecap':'round'});
+this.len=this.P.getTotalLength();X(50,30,'bouche','start');X(322,124,'estomac','start');X(522,240,'intestin grêle','start');X(370,245,'nutriments vers le sang');
+this.b=C(50,60,9,{fill:'var(--wm)',stroke:'none'});this.d=[];this.n=0},
+tick(t,dt,v){const u=(t*v.sp*.04)%1,p=this.P.getPointAtLength(u*this.len);
+this.b.setAttribute('cx',p.x);this.b.setAttribute('cy',p.y);this.b.setAttribute('r',9-4*cl((u-.25)/.6,0,1));
+this.n+=dt;if(u>.55&&u<.95&&this.n>.4){this.n=0;this.d.push({e:C(p.x,p.y,3,{fill:'var(--wm)',stroke:'none'}),y:p.y,x:p.x,a:0})}
+this.d=this.d.filter(o=>{o.a+=dt;o.y+=dt*18;o.x+=dt*8;o.e.setAttribute('cx',o.x);o.e.setAttribute('cy',o.y);o.e.style.opacity=1-o.a/1.4;if(o.a>1.4){o.e.remove();return false}return true});
+return u<.2?'Bouche : les aliments sont broyés par les dents.':u<.5?'Estomac : les aliments sont brassés et transformés en bouillie.':'Intestin grêle : les nutriments traversent la paroi et passent dans le sang.'}},
+
+{n:'Matière',t:'Dissolution du sucre dans l’eau',
+c:[{k:'f',l:'Temps',min:0,max:1,v:0,s:.01,f:v=>Math.round(v*100)+' %',auto:1}],
+init(){L(190,50,190,290);L(190,290,490,290);L(490,50,490,290);
+E('rect',{x:191,y:100,width:298,height:189,fill:'var(--ac)','fill-opacity':.1,stroke:'none'});X(480,118,'eau','end');
+this.p=[];for(let i=0;i<24;i++)this.p.push({i,sx:285+(i%6)*18,sy:280-Math.floor(i/6)*16,tx:215+R()*250,ty:125+R()*150,ph:R()*6,
+r:E('rect',{width:14,height:14,fill:'none',stroke:'var(--tp)','stroke-width':1.5}),c:C(0,0,4,{fill:'var(--tp)',stroke:'none'})})},
+tick(t,dt,v){this.p.forEach(p=>{const k=cl(v.f*30-p.i,0,1),x=lerp(p.sx,p.tx,k)+4*k*Math.sin(t*2+p.ph),y=lerp(p.sy,p.ty,k)+4*k*Math.cos(t*2.3+p.ph);
+p.r.setAttribute('x',x-7);p.r.setAttribute('y',y-7);p.r.style.opacity=1-k;p.c.setAttribute('cx',x);p.c.setAttribute('cy',y);p.c.style.opacity=k});
+return v.f<.05?'Le sucre est ajouté à l’eau.':v.f<.9?'Le sucre se divise en très petites particules qui se répartissent dans toute l’eau.':'Le sucre n’est plus visible, mais il est toujours là : le mélange est transparent. La masse totale est conservée.'}},
+
+{n:'Cycle de vie',t:'Germination d’une graine',
+c:[{k:'f',l:'Temps',min:0,max:1,v:0,s:.01,f:v=>Math.round(v*100)+' %',auto:1}],
+init(){L(150,170,530,170,{'stroke-dasharray':'6 4'});X(160,160,'sol','start');
+this.g=EL(340,205,14,9);this.r=L(340,214,340,214,{stroke:'var(--wm)','stroke-width':2.5});this.s=L(340,196,340,196,{stroke:'var(--gr)','stroke-width':2.5});
+this.l1=EL(322,60,1,1,{stroke:'var(--gr)'});this.l2=EL(358,60,1,1,{stroke:'var(--gr)'});
+this.t1=X(360,245,'racine','start');this.t2=X(352,120,'tige','start');this.t3=X(300,50,'feuilles','end');X(370,208,'graine','start')},
+tick(t,dt,v){const f=v.f,k1=cl(f*2,0,1),k2=cl((f-.35)*1.7,0,1),k3=cl((f-.7)*3.3,0,1),top=196-140*k2;
+this.g.setAttribute('ry',9+3*cl(f*3,0,1));this.r.setAttribute('y2',214+70*k1);this.s.setAttribute('y2',top);
+[this.l1,this.l2].forEach((e,i)=>{e.setAttribute('cy',top+6);e.setAttribute('rx',Math.max(1,18*k3));e.setAttribute('ry',Math.max(1,8*k3))});
+this.t1.style.opacity=k1>.4?1:0;this.t2.style.opacity=k2>.3?1:0;this.t3.style.opacity=k3>.3?1:0;
+return f<.3?'La graine absorbe de l’eau et gonfle.':f<.55?'La racine sort la première et s’enfonce dans le sol.':f<.85?'La tige pousse vers le haut.':'Les premières feuilles apparaissent : la jeune plante est née. Il a fallu de l’eau, de l’air et une température adaptée.'}},
+
+{n:'Cycle de vie',t:'Pollinisation d’une fleur',
+c:[{k:'sp',l:'Vitesse',min:1,max:5,v:2,s:1,f:v=>v}],
+fl(x){L(x,170,x,290,{stroke:'var(--gr)','stroke-width':2});for(let i=0;i<6;i++)EL(x,122,11,20,{transform:`rotate(${i*60} ${x} 150)`});C(x,150,12)},
+init(){this.fl(140);this.fl(540);X(140,312,'étamines (pollen)');X(540,312,'pistil');
+[[-5,-3],[4,-4],[0,4],[-6,3],[5,3]].forEach(o=>C(140+o[0],150+o[1],2.5,{fill:'var(--wm)',stroke:'none'}));
+this.dg=[[-4,-2],[4,-2],[0,4]].map(o=>C(540+o[0],150+o[1],2.5,{fill:'var(--wm)',stroke:'none'}));
+const b=this.bee=E('g');EL(0,0,15,9,{fill:'var(--bg)'},b);L(-4,-8,-4,8,{},b);L(4,-8,4,8,{},b);EL(-2,-12,8,5,{},b);
+this.bp=E('g',{},b);C(-4,12,3,{fill:'var(--wm)',stroke:'none'},this.bp);C(4,12,3,{fill:'var(--wm)',stroke:'none'},this.bp);this.carry=false;this.dep=0},
+tick(t,dt,v){const ph=t*v.sp*.35,x=340+190*Math.sin(ph),y=150-40*Math.abs(Math.cos(ph)),d=Math.cos(ph)<0?-1:1;
+this.bee.setAttribute('transform',`translate(${x},${y}) scale(${d},1)`);
+if(x<170){this.carry=true;if(this.dep>=1)this.dep=0}
+if(x>510&&this.carry){this.carry=false;this.dep=Math.min(1,this.dep+.34)}
+this.bp.style.opacity=this.carry?1:0;this.dg.forEach((e,i)=>e.style.opacity=this.dep>=(i+1)/3-.01?1:0);
+return this.carry?'L’insecte, chargé de pollen, vole vers une autre fleur.':this.dep>0?'Le pollen est déposé sur le pistil : la fleur peut être fécondée, puis donner un fruit contenant des graines.':'L’insecte butine et se charge de pollen sur les étamines.'}},
+
+{n:'Unité et diversité du vivant',t:'Classer des êtres vivants',
+c:[{k:'v',l:'Classement',min:0,max:2,v:0,s:.01,f:v=>['en vrac','en groupes','en groupes emboîtés'][Math.round(v)],auto:1}],
+init(){const it=['chat','pigeon','truite','grenouille','escargot','abeille','chêne','rosier'],sb=['mammifère','oiseau','poisson','amphibien','mollusque','insecte','arbre','arbuste'],
+p0=[[130,120],[280,120],[430,120],[580,120],[130,200],[280,200],[430,200],[580,200]],sh=[3,6,0,5,7,1,4,2];
+this.p1=[[100,110],[235,110],[100,180],[235,180],[395,110],[395,180],[557,110],[557,180]];this.p0=sh.map(i=>p0[i]);
+const g1=this.g1=E('g'),g2=this.g2=E('g');
+[[40,260,'vertébrés'],[335,120,'invertébrés'],[480,155,'végétaux']].forEach(b=>{E('rect',{x:b[0],y:50,width:b[1],height:165,rx:12,fill:'none',stroke:'var(--ts)','stroke-width':1.5},g1);X(b[0]+b[1]/2,68,b[2],'middle',g1)});
+this.p1.forEach((p,i)=>{E('rect',{x:p[0]-50,y:p[1]-30,width:100,height:48,rx:8,fill:'none',stroke:'var(--bd)','stroke-width':1.5,'stroke-dasharray':'4 3'},g2);X(p[0],p[1]-19,sb[i],'middle',g2)});
+this.gs=it.map(n=>{const g=E('g');E('rect',{x:-45,y:-13,width:90,height:26,rx:13,fill:'var(--bg)',stroke:'var(--tp)','stroke-width':1.5},g);const e=X(0,4,n,'middle',g);e.style.fill='var(--tp)';return g})},
+tick(t,dt,v){const k=cl(v.v,0,1);this.g1.style.opacity=k;this.g2.style.opacity=cl(v.v-1,0,1);
+this.gs.forEach((g,i)=>g.setAttribute('transform',`translate(${lerp(this.p0[i][0],this.p1[i][0],k)},${lerp(this.p0[i][1],this.p1[i][1],k)})`));
+return v.v<.3?'Des êtres vivants différents, en vrac.':v.v<1.3?'On les regroupe selon un caractère commun : vertébrés, invertébrés, végétaux.':'Chaque groupe se divise en groupes plus petits : ce sont des groupes emboîtés. Classer, c’est regrouper selon des caractères communs.'}},
+
+{n:'Matière',t:'Évaporation de l’eau',
+c:[{k:'T',l:'Température',min:10,max:90,v:25,s:1,f:v=>v+' °C',auto:1}],
+init(){L(190,70,190,290);L(190,290,490,290);L(490,70,490,290);
+E('rect',{x:191,y:200,width:298,height:89,fill:'var(--ac)','fill-opacity':.1,stroke:'none'});L(191,200,489,200,{stroke:'var(--ac)','stroke-dasharray':'5 4'});
+this.w=[...Array(30).keys()].map(()=>({x:210+R()*260,y:215+R()*65,ph:R()*6,e:C(0,0,8,{stroke:'var(--ts)'})}));this.v=[];this.n=0},
+tick(t,dt,v){this.w.forEach(p=>{p.e.setAttribute('cx',p.x+4*Math.sin(t*2+p.ph));p.e.setAttribute('cy',p.y+4*Math.cos(t*2.4+p.ph))});
+this.n+=dt*v.T/10;if(this.n>1){this.n=0;const p=this.w[Math.floor(R()*30)];this.v.push({x:p.x,y:200,a:0,e:C(0,0,8,{stroke:'var(--wm)'})})}
+this.v=this.v.filter(o=>{o.a+=dt;o.y-=dt*(25+v.T);o.x+=Math.sin(o.a*3)*dt*20;o.e.setAttribute('cx',o.x);o.e.setAttribute('cy',o.y);if(o.y<70){o.e.remove();return false}return true});
+return'Des particules d’eau quittent la surface et passent dans l’air sous forme de vapeur. Plus la température est élevée, plus il y en a. Cela se produit à toute température, seulement à la surface.'}},
+
+{n:'Alimentation',t:'Fermentation du sucre par les levures',
+c:[{k:'f',l:'Temps',min:0,max:1,v:0,s:.01,f:v=>Math.round(v*100)+' %',auto:1}],
+init(){L(220,60,220,290);L(220,290,460,290);L(460,60,460,290);this.l=E('rect',{x:221,y:150,width:238,height:139,fill:'var(--ac)','fill-opacity':.1,stroke:'none'});
+this.s=[...Array(20).keys()].map(()=>({x:240+R()*200,y:190+R()*90,ph:R()*6,e:E('rect',{width:6,height:6,fill:'none',stroke:'var(--tp)','stroke-width':1.5})}));
+this.y=[...Array(8).keys()].map(()=>({x:245+R()*190,y:200+R()*80,ph:R()*6,e:EL(0,0,9,6,{stroke:'var(--gr)','stroke-width':2})}));
+X(480,120,'carrés : sucre','start');X(480,145,'ovales : levures','start');X(480,170,'cercles : bulles de gaz','start');this.b=[];this.n=0},
+tick(t,dt,v){const f=v.f,sy=150-35*f;this.l.setAttribute('y',sy);this.l.setAttribute('height',289-sy);
+this.s.forEach((p,i)=>{p.e.setAttribute('x',p.x+3*Math.sin(t+p.ph));p.e.setAttribute('y',p.y+3*Math.cos(t*1.3+p.ph));p.e.style.opacity=i<20*(1-f)?1:0});
+this.y.forEach(p=>{p.e.setAttribute('cx',p.x+4*Math.sin(t*1.5+p.ph));p.e.setAttribute('cy',p.y+4*Math.cos(t+p.ph))});
+this.n+=f>.02?dt*(1+10*f):0;if(this.n>1){this.n=0;this.b.push({x:235+R()*210,y:280,a:R()*6,e:C(0,0,3+R()*4,{})})}
+this.b=this.b.filter(o=>{o.y-=dt*40;o.a+=dt;o.e.setAttribute('cx',o.x+6*Math.sin(o.a*3));o.e.setAttribute('cy',o.y);if(o.y<sy){o.e.remove();return false}return true});
+return f<.05?'Des levures sont mélangées à du sucre (jus de fruit, pâte…).':'Les levures, des micro-organismes, transforment le sucre : elles produisent des bulles de gaz et de l’alcool. La pâte gonfle.'}},
+
+{n:'Alimentation',t:'Pasteurisation du lait',
+c:[{k:'T',l:'Température',min:20,max:90,v:20,s:1,f:v=>v+' °C',auto:1}],
+init(){E('path',{d:'M290 60 H390 V90 Q430 110 430 150 V290 H250 V150 Q250 110 290 90 Z',fill:'none',stroke:'var(--tp)','stroke-width':1.5,'stroke-linejoin':'round'});
+E('rect',{x:251,y:160,width:178,height:129,fill:'var(--ac)','fill-opacity':.12,stroke:'none'});
+this.b=[...Array(14).keys()].map(i=>({th:62+i*.9,x:270+R()*140,y:180+R()*95,ph:R()*6,o:1,e:EL(0,0,9,4,{stroke:'var(--wm)','stroke-width':2})}));
+X(450,210,'micro-organismes','start').style.fill='var(--wm)'},
+tick(t,dt,v){this.b.forEach(p=>{p.o=lerp(p.o,v.T<p.th?1:0,.08);p.e.style.opacity=p.o;const w=1+v.T/40;p.e.setAttribute('cx',p.x+6*Math.sin(t*w+p.ph));p.e.setAttribute('cy',p.y+5*Math.cos(t*w*1.2+p.ph))});
+return v.T<60?'Le lait contient des micro-organismes qui se multiplient et finissent par l’abîmer.':v.T<72?'La chaleur détruit peu à peu les micro-organismes.':'Vers 70 °C, presque tous les micro-organismes sont détruits : le lait pasteurisé se conserve plus longtemps.'}},
+
+{n:'Environnement',t:'Décomposition d’un fruit',
+c:[{k:'f',l:'Temps',min:0,max:1,v:0,s:.01,f:v=>Math.round(v*100)+' %',auto:1}],
+init(){L(110,200,570,200,{stroke:'var(--ts)'});X(120,222,'sol','start');this.fr=EL(250,166,36,34,{'stroke-width':2.5});
+this.d=[...Array(8).keys()].map(i=>({a:i*.8,r:38+R()*14,ph:R()*6,e:C(0,0,4,{stroke:'var(--wm)','stroke-width':2})}));
+this.m=[...Array(16).keys()].map(()=>C(160+R()*260,215+R()*65,3,{fill:'var(--gr)',stroke:'none'}));
+L(480,200,480,130,{stroke:'var(--gr)','stroke-width':2});EL(464,142,14,6,{stroke:'var(--gr)'});EL(496,152,14,6,{stroke:'var(--gr)'});L(480,200,455,250,{stroke:'var(--gr)'});L(480,200,505,250,{stroke:'var(--gr)'})},
+tick(t,dt,v){const f=v.f,rx=36*(1-.8*f),ry=34*(1-.8*f);
+this.fr.setAttribute('rx',rx);this.fr.setAttribute('ry',ry);this.fr.setAttribute('cy',200-ry);this.fr.setAttribute('stroke-dasharray',Math.max(2,30*(1-f))+' '+(2+12*f));
+this.d.forEach((p,i)=>{p.e.setAttribute('cx',250+(p.r*(1-.5*f))*Math.cos(p.a+Math.sin(t+p.ph)*.4));p.e.setAttribute('cy',200-ry+(p.r*(1-.5*f))*.6*Math.sin(p.a+Math.sin(t+p.ph)*.4));p.e.style.opacity=f>.08*i?1:0});
+this.m.forEach((e,i)=>e.style.opacity=i<16*f*1.2?1:0);
+return f<.08?'Un fruit est tombé sur le sol.':f<.8?'Des décomposeurs (champignons, bactéries, petits animaux) se nourrissent du fruit : il se décompose.':'Le fruit a disparu : il s’est transformé en matière minérale dans le sol, que les racines des plantes peuvent absorber.'}},
+
+{n:'Environnement',t:'Pollution d’une mare',
+c:[{k:'p',l:'Polluants rejetés',min:0,max:10,v:0,s:.1,f:v=>Math.round(v)+' / 10',auto:1}],
+init(){L(110,130,110,260);L(110,260,570,260);L(570,130,570,260);L(110,130,570,130,{stroke:'var(--ac)','stroke-dasharray':'5 4'});
+this.w=E('rect',{x:111,y:131,width:458,height:128,fill:'var(--ac)','fill-opacity':.12,stroke:'none'});
+E('rect',{x:50,y:66,width:70,height:44,fill:'none',stroke:'var(--tp)','stroke-width':1.5});E('rect',{x:62,y:40,width:12,height:26,fill:'none',stroke:'var(--tp)','stroke-width':1.5});L(120,100,170,100);L(170,100,170,126);X(85,128,'usine');
+this.q=[...Array(40).keys()].map(()=>({x:130+R()*420,y:145+R()*105,ph:R()*6,e:C(0,0,3,{fill:'var(--wm)',stroke:'none'})}));
+this.f=[0,1,2,3,4].map(i=>({y:165+i*20,ph:i*1.3,g:E('g')}));this.f.forEach(o=>{EL(0,0,16,8,{},o.g);E('polygon',{points:'-16,0 -26,-7 -26,7',fill:'none',stroke:'var(--tp)','stroke-width':1.5},o.g)})},
+tick(t,dt,v){const p=v.p;this.q.forEach((o,i)=>{o.e.style.opacity=i<p*4?1:0;o.e.setAttribute('cx',o.x+8*Math.sin(t+o.ph));o.e.setAttribute('cy',o.y+6*Math.cos(t*1.2+o.ph))});
+this.w.setAttribute('fill',p>4?'var(--wm)':'var(--ac)');this.w.setAttribute('fill-opacity',.12+.02*p);
+this.f.forEach((o,i)=>{const x=340+170*Math.sin(t*.4+o.ph),d=Math.cos(t*.4+o.ph)<0?-1:1;o.g.setAttribute('transform',`translate(${x},${o.y}) scale(${-d},1)`);o.g.style.opacity=p<2+i*1.6?1:0});
+return p<1?'Eau propre : poissons et autres êtres vivants se développent bien.':p<6?'Des polluants sont rejetés dans la mare : ils s’accumulent et certains êtres vivants disparaissent.':'Milieu très pollué : la plupart des êtres vivants ne peuvent plus y vivre.'}},
+
+{n:'Mouvements',t:'Rotation d’une roue',
+c:[{k:'sp',l:'Vitesse',min:1,max:10,v:4,s:1,f:v=>v}],
+init(){C(340,160,100);C(340,160,5,{fill:'var(--tp)'});L(346,166,380,200);X(384,208,'axe de rotation','start');
+this.g=E('g');for(let i=0;i<6;i++){const a=i*Math.PI/3;L(340,160,340+100*Math.cos(a),160+100*Math.sin(a),{},this.g)}
+C(440,160,8,{fill:'var(--ac)',stroke:'none'},this.g);C(390,160,6,{fill:'var(--wm)',stroke:'none'},this.g);this.a=0;this.n=0;this.d=[]},
+tick(t,dt,v){this.a+=dt*v.sp*.25;this.g.setAttribute('transform',`rotate(${this.a*57.3} 340 160)`);
+this.n+=dt;if(this.n>.35){this.n=0;[[100,'var(--ac)'],[50,'var(--wm)']].forEach(([r,c])=>this.d.push(C(340+r*Math.cos(this.a),160+r*Math.sin(this.a),3,{fill:c,stroke:'none'})));while(this.d.length>40)this.d.shift().remove()}
+return'Dans une rotation, l’objet tourne autour d’un axe : chaque point décrit un cercle autour de l’axe. Les points loin de l’axe font un plus grand cercle, donc parcourent plus de chemin pendant un tour.'}},
+
+{n:'Alimentation',t:'De l’aliment aux nutriments',
+c:[{k:'a',l:'Aliment',min:0,max:3,v:0,s:1,f:v=>AL[v][0]}],
+init(){E('rect',{x:50,y:135,width:120,height:50,rx:10,fill:'none',stroke:'var(--tp)','stroke-width':1.5});this.at=X(110,166,'');this.at.style.fill='var(--tp)';
+this.nb=NU.map((n,i)=>{const g=E('g');E('rect',{x:270,y:40+i*55,width:180,height:34,rx:8,fill:'none',stroke:'var(--tp)','stroke-width':1.5},g);const e=X(360,62+i*55,n,'middle',g);e.style.fill='var(--tp)';return g});
+RO.forEach(r=>{E('rect',{x:510,y:r[1]-17,width:150,height:34,rx:8,fill:'none',stroke:'var(--ac)','stroke-width':1.5});X(585,r[1]+4,r[0]).style.fill='var(--ac)'});
+this.ln=NU.map((n,i)=>{const y=57+i*55;return[L(170,160,270,y,{stroke:'var(--ts)'}),L(450,y,510,RO[LK[i]][1],{stroke:'var(--ts)'})]});
+this.ds=NU.map(()=>[C(0,0,4,{fill:'var(--wm)',stroke:'none'}),C(0,0,4,{fill:'var(--wm)',stroke:'none'})])},
+tick(t,dt,v){const a=AL[v.a];this.at.textContent=a[0];
+NU.forEach((n,i)=>{const on=a[1][i],y=57+i*55,ry=RO[LK[i]][1];this.nb[i].style.opacity=on?1:.25;this.ln[i].forEach(l=>l.style.opacity=on?1:.2);
+this.ds[i].forEach((d,j)=>{const s=((t*.3+j*.5)%1)*3;let x,yy;if(s<1){x=lerp(170,270,s);yy=lerp(160,y,s)}else if(s<2){x=360;yy=y}else{x=lerp(450,510,s-2);yy=lerp(y,ry,s-2)}
+d.setAttribute('cx',x);d.setAttribute('cy',yy);d.style.opacity=on&&(s<1||s>=2)?1:0})});
+return'L’aliment « '+a[0]+' » contient certains nutriments (en foncé). Chaque nutriment a un rôle : fournir de l’énergie, construire le corps ou l’aider à fonctionner.'}},
+
+{n:'Puberté',t:'Reproduction : ovule et spermatozoïdes',
+c:[{k:'f',l:'Temps',min:0,max:1,v:0,s:.01,f:v=>Math.round(v*100)+' %',auto:1}],
+init(){C(520,160,50);this.nu=C(520,160,14);this.ol=X(520,235,'ovule');this.dv=L(520,112,520,208,{stroke:'var(--wm)','stroke-width':2.5});
+this.sp=[...Array(8).keys()].map(i=>({sx:60+R()*100,sy:70+R()*180,tx:i?370+R()*70:468,ty:i?80+R()*160:160,ph:R()*6,h:C(0,0,6,{}),t:E('path',{fill:'none',stroke:'var(--tp)','stroke-width':1.5})}))},
+tick(t,dt,v){const f=v.f;
+this.sp.forEach((p,i)=>{const k=cl(f*1.6-i*.03,0,1),kk=i?Math.min(k,.92):k;let hx=lerp(p.sx,p.tx,kk),hy=lerp(p.sy,p.ty,kk)+3*Math.sin(t*6+p.ph),fade=1;
+if(!i&&f>.65){const e=cl((f-.65)*5,0,1);hx+=37*e;fade=1-e}
+p.h.setAttribute('cx',hx);p.h.setAttribute('cy',hy);let d='M'+hx+' '+hy;for(let j=1;j<=12;j++)d+=' L'+(hx-6-j*5)+' '+(hy+4*Math.sin(t*8-j*.8+p.ph));
+p.t.setAttribute('d',d);const o=i&&f>.75?.25:1;p.h.style.opacity=o;p.t.style.opacity=o*fade});
+this.dv.style.opacity=cl((f-.85)*7,0,1);this.ol.textContent=f>.75?'cellule-œuf':'ovule';
+return f<.5?'Les spermatozoïdes nagent vers l’ovule.':f<.75?'Un seul spermatozoïde entre dans l’ovule.':f<.85?'Le noyau du spermatozoïde et celui de l’ovule s’unissent : c’est la fécondation. La cellule-œuf est formée.':'La cellule-œuf se divise : le développement de l’embryon commence.'}}
+];
+const AL=[['pain',[1,0,1,0,0]],['lait',[0,1,1,1,1]],['pomme',[1,0,0,1,1]],['œuf',[0,1,1,1,0]]],NU=['glucides','lipides','protéines','vitamines, sels minéraux','eau'],RO=[['énergie',85],['construire le corps',167],['fonctionner',250]],LK=[0,0,1,2,2];
+const M0=A[0];
+const eta=(n,t,min,max,v,cap)=>({...M0,n,t,c:[{k:'T',l:'Température',min,max,v,s:1,f:v=>v+' °C',auto:1}],tick(t2,dt,vv){const r=M0.tick.call(this,t2,dt,vv);return cap(vv.T,r)}});
+A.push(
+eta('Matière','Solidification de l’eau',-15,15,15,(T,r)=>T>1?'Eau liquide.':T>=-1?'À 0 °C, l’eau passe de l’état liquide à l’état solide : c’est la solidification.':'L’eau est devenue de la glace (solide).'),
+eta('Matière','Fusion de la glace',-15,15,-10,(T,r)=>T<-1?'La glace est solide : ses particules sont rangées.':T<=1?'À 0 °C, la glace passe de l’état solide à l’état liquide : c’est la fusion.':'La glace a fondu : l’eau est liquide.'),
+eta('Alimentation','Congélation d’un aliment',-25,25,20,(T,r)=>T>0?'L’aliment contient de l’eau liquide.':T>-18?'L’eau de l’aliment commence à geler.':'Au congélateur (−18 °C), l’eau de l’aliment est solide : il se conserve plus longtemps.'));
+const TH=['Matière','Mouvements','Signaux','Unité et diversité du vivant','Cycle de vie','Environnement','Alimentation','Puberté'];
+A.sort((a,b)=>TH.indexOf(a.n)-TH.indexOf(b.n));
+A.splice(A.indexOf(M0),1);
+
+const W={'Reproduction : ovule et spermatozoïdes':'fécondation','Rotation d’une roue':'rotation','De l’aliment aux nutriments':'alimentation','Évaporation de l’eau':'évaporation','Solidification de l’eau':'solidification','Fusion de la glace':'fusion','Congélation d’un aliment':'congélation','Fermentation du sucre par les levures':'fermentation','Pasteurisation du lait':'pasteurisation','Décomposition d’un fruit':'décomposition','Pollution d’une mare':'pollution','Circuit électrique simple':'circulation','Conducteurs et isolants':'conduction','Dissolution du sucre dans l’eau':'dissolution','Du végétal à la cellule':'observation','Classer des êtres vivants':'classification','Cycle de vie du papillon':'reproduction','Germination d’une graine':'germination','Pollinisation d’une fleur':'pollinisation','Chaîne alimentaire':'prédation','Le trajet des aliments dans le tube digestif':'digestion'};
+const nav=document.getElementById('nav'),ctl=document.getElementById('ctl'),cap=document.getElementById('cap'),ti=document.getElementById('ti');
+let rev=false,cur,vals,play=false,dir=1,last=0,auto;
+function show(i){cur=A[i];svg.innerHTML='';seed=3;vals={};ctl.innerHTML='';play=false;auto=null;rev=false;
+[...nav.children].forEach((b,j)=>b.classList.toggle('on',j==i));ti.textContent=cur.t;
+cur.c.forEach(c=>{vals[c.k]=c.v;const lb=document.createElement('label'),sp=document.createElement('span'),inp=document.createElement('input');
+inp.type='range';inp.min=c.min;inp.max=c.max;inp.step=c.s;inp.value=c.v;sp.textContent=c.l+' : '+c.f(c.v);
+inp.oninput=()=>{vals[c.k]=+inp.value;sp.textContent=c.l+' : '+c.f(vals[c.k])};
+lb.append(c.l+' ',inp);lb.textContent='';lb.append(inp,sp);ctl.append(lb);c.inp=inp;c.sp=sp;if(c.auto)auto=c});
+if(auto){const b=document.createElement('button');b.textContent='▶ Lecture';b.onclick=()=>{play=!play;b.textContent=play?'❚❚ Pause':'▶ Lecture'};ctl.append(b)}
+cur.init()}
+const cnt={},seen={};A.forEach(a=>cnt[a.n]=(cnt[a.n]||0)+1);
+A.forEach((a,i)=>{seen[a.n]=(seen[a.n]||0)+1;const b=document.createElement('button');b.textContent=a.n+(cnt[a.n]>1?' '+seen[a.n]:'');b.onclick=()=>show(i);nav.append(b)});
+const gm=document.getElementById('gm'),rv=document.getElementById('rv');rv.onclick=()=>{rev=true};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ms){const t=ms/1000,dt=Math.min(.1,t-last);last=t;
+if(play&&auto){let v=vals[auto.k]+dir*dt*(auto.max-auto.min)/(reduce?30:12);if(v>=auto.max){v=auto.max;dir=-1}if(v<=auto.min){v=auto.min;dir=1}
+vals[auto.k]=v;auto.inp.value=v;auto.sp.textContent=auto.l+' : '+auto.f(auto.k=='z'?v:Math.round(v*10)/10)}
+const w=W[cur.t],g=gm.checked&&w,hide=g&&!rev,r=cur.tick(t,dt,vals);rv.style.display=g&&!rev?'':'none';
+ti.textContent=hide?'Quel est ce phénomène ? Un mot qui finit par « tion ».':cur.t+(g?' : '+w:'');
+cap.textContent=hide?'Observe, manipule les curseurs, puis propose un mot.':r;requestAnimationFrame(frame)}
+show(0);requestAnimationFrame(frame);
+</script></body></html>
