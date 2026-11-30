@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verrerie de laboratoire : devine l’objet</title>
+<style>
+:root{--bg:#ffffff;--fg:#1f2430;--muted:#5d6472;--line:#c9cdd6;--soft:#eef0f4;--accent-bg:#e1f0ef;--accent-fg:#0b4f4a;--accent-line:#2a8f87;--liquid:#85b7eb;--liquid-line:#378add}
+@media (prefers-color-scheme:dark){:root{--bg:#171a21;--fg:#eceef3;--muted:#a3a9b6;--line:#3a404d;--soft:#242934;--accent-bg:#17403d;--accent-fg:#bfeae6;--accent-line:#4cb5ab}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:820px}
+h1{font-size:1.5rem;font-weight:600;margin:0 0 2px}
+.sub{margin:0 0 16px;color:var(--muted);font-size:1rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:1rem;padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible{outline:3px solid var(--accent-line);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.on{background:var(--accent-bg);color:var(--accent-fg);border-color:var(--accent-line)}
+.num{width:44px;padding:10px 0;text-align:center}
+.lab{color:var(--muted);font-size:.95rem;margin-right:2px}
+#cnt{margin-left:auto;color:var(--muted);font-size:.95rem}
+.stagewrap{border:1px solid var(--line);border-radius:12px;padding:8px}
+svg{display:block;width:100%;height:auto}
+.d{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;stroke-dasharray:1;stroke-dashoffset:1}
+#nom{font-size:22px;font-weight:600;fill:var(--fg);opacity:0;transition:opacity .6s}
+@media (max-width:520px){#cnt{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<main>
+<h1>Verrerie de laboratoire</h1>
+<p class="sub">Quel objet est en train d’être dessiné ?</p>
+
+<div class="bar" style="margin:0 0 12px" role="group" aria-label="Choix de l’objet">
+<span class="lab">Objet</span>
+<button class="num" data-k="0">1</button><button class="num" data-k="1">2</button><button class="num" data-k="2">3</button><button class="num" data-k="3">4</button><button class="num" data-k="4">5</button><button class="num" data-k="5">6</button><button class="num" data-k="6">7</button><button class="num" data-k="7">8</button>
+</div>
+
+<div class="stagewrap">
+<svg viewBox="0 0 680 350" role="img" aria-label="Zone de dessin : un objet de verrerie se dessine petit à petit">
+<g id="stage" transform="translate(340,5) scale(1.4) translate(-90,0)"></g>
+<text id="nom" x="340" y="335" text-anchor="middle"></text>
+</svg>
+</div>
+
+<div class="bar">
+<button id="bPlay">Lancer</button>
+<button id="bNext">Étape suivante</button>
+<button id="bReset">Rejouer</button>
+<button id="bName">Révéler le nom</button>
+<span id="cnt" aria-live="polite">Que dessine-t-on ?</span>
+</div>
+</main>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var NS='http://www.w3.org/2000/svg';
+var OBJ=[
+{nom:'Un bécher',steps:[
+ {p:['M45 40V190','M135 40V190'],ms:1500},
+ {p:['M40 40H140'],ms:800},
+ {p:['M45 40Q40 40 35 33'],ms:600},
+ {p:['M45 190H135'],ms:800},
+ {p:['M135 80H121','M135 100H127','M135 120H121','M135 140H127','M135 160H121'],ms:350,stagger:150},
+ {liquid:'M46 120H134V189H46Z',surf:'M46 120H134',ms:1000}]},
+{nom:'Un tube à essai',steps:[
+ {p:['M72 30V190','M108 30V190'],ms:1500},
+ {p:['M67 30H113'],ms:700},
+ {p:['M72 190A18 18 0 0 0 108 190'],ms:900},
+ {liquid:'M73 128Q90 137 107 128V190A17 17 0 0 1 73 190Z',surf:'M73 128Q90 137 107 128',ms:1000}]},
+{nom:'Un ballon à fond plat',steps:[
+ {p:['M80 25V75.8','M100 25V75.8'],ms:1100},
+ {p:['M75 25H105'],ms:700},
+ {p:['M80 75.8A60 60 0 0 0 56.8 185','M100 75.8A60 60 0 0 1 123.2 185'],ms:1500},
+ {p:['M56.8 185H123.2'],ms:800},
+ {liquid:'M31.9 150H148.1A60 60 0 0 1 123.2 185H56.8A60 60 0 0 1 31.9 150Z',surf:'M31.9 150H148.1',ms:1000}]},
+{nom:'Un erlenmeyer',steps:[
+ {p:['M80 25V70','M100 25V70'],ms:1000},
+ {p:['M75 25H105'],ms:700},
+ {p:['M80 70L45 185','M100 70L135 185'],ms:1500},
+ {p:['M45 185H135'],ms:800},
+ {p:['M112.2 110H100.2','M118.3 130H110.3','M124.4 150H112.4','M130.5 170H122.5'],ms:350,stagger:150},
+ {liquid:'M58.7 140H121.3L135 185H45Z',surf:'M58.7 140H121.3',ms:1000}]},
+{nom:'Une coupelle',dy:-32,steps:[
+ {p:['M30 120H150'],ms:900},
+ {p:['M30 120C34 160 62 172 90 172','M150 120C146 160 118 172 90 172'],ms:1500},
+ {p:['M72 173H108'],ms:600},
+ {liquid:'M35 141H145C141 160 118 172 90 172C62 172 39 160 35 141Z',surf:'M35 141H145',ms:1000}]},
+{nom:'Un entonnoir',steps:[
+ {p:['M45 40L82 120','M135 40L98 120'],ms:1400},
+ {p:['M41 40H139'],ms:800},
+ {p:['M82 120V197','M98 120V185'],ms:1000},
+ {p:['M82 197L98 185'],ms:600},
+ {liquid:'M58.9 70H121.1L98 120V185L82 197V120Z',surf:'M58.9 70H121.1',ms:1100}]},
+{nom:'Un cristallisoir',dy:-24,steps:[
+ {p:['M25 110V163Q25 170 32 170','M155 110V163Q155 170 148 170'],ms:1400},
+ {p:['M21 110H159'],ms:800},
+ {p:['M32 170H148'],ms:900},
+ {p:['M58 169L63 159L68 169','M88 169L94 156L100 169','M118 169L122 161L126 169'],ms:500,stagger:300},
+ {liquid:'M26 140H154V163Q154 169 148 169H32Q26 169 26 163Z',surf:'M26 140H154',ms:1000}]},
+{nom:'Une éprouvette graduée',dy:-10,steps:[
+ {p:['M70 50V175','M110 50V175'],ms:1500},
+ {p:['M62 50H118'],ms:800},
+ {p:['M62 50L54 56H70'],ms:700},
+ {p:['M70 175Q70 189 50 192','M110 175Q110 189 130 192','M70 175H110'],ms:1000},
+ {p:['M50 192H130V202H50Z'],ms:800},
+ {p:['M110 165H94','M110 155H100','M110 145H100','M110 135H100','M110 125H100','M110 115H94','M110 105H100','M110 95H100','M110 85H100','M110 75H100','M110 65H94'],ms:350,stagger:150},
+ {liquid:'M71 112Q90 122 109 112V175H71Z',surf:'M71 112Q90 122 109 112',ms:1000}]}
+];
+var steps=[],cur=0,i=0,auto=false,busy=false,token=0,liqEl=null;
+function mk(d,blue){var e=document.createElementNS(NS,'path');e.setAttribute('class','d');e.setAttribute('pathLength','1');e.setAttribute('d',d);if(blue)e.style.stroke='var(--liquid-line)';return e}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function setPlay(){$('bPlay').textContent=auto?'Pause':'Lancer'}
+function build(k){
+ token++;busy=false;auto=false;i=0;cur=k;setPlay();
+ var o=OBJ[k];
+ var st=$('stage');st.innerHTML='';steps=[];liqEl=null;
+ st.setAttribute('transform','translate(340,'+(5+(o.dy||0)*1.4)+') scale(1.4) translate(-90,0)');
+ o.steps.forEach(function(s){if(s.liquid){liqEl=document.createElementNS(NS,'path');liqEl.setAttribute('d',s.liquid);liqEl.style.fill='var(--liquid)';liqEl.style.fillOpacity='0.55';liqEl.style.opacity=0;st.appendChild(liqEl)}});
+ o.steps.forEach(function(s){
+  var step={ms:s.ms,stagger:s.stagger||0,els:[],liquid:!!s.liquid};
+  if(s.p)s.p.forEach(function(d){var e=mk(d);st.appendChild(e);step.els.push(e)});
+  if(s.surf){var e2=mk(s.surf,true);st.appendChild(e2);step.els.push(e2)}
+  steps.push(step);
+ });
+ $('nom').textContent=o.nom;$('nom').style.opacity=0;$('bName').textContent='Révéler le nom';
+ $('bNext').disabled=false;$('cnt').textContent='Que dessine-t-on ?';
+ document.querySelectorAll('.num').forEach(function(b){b.classList.toggle('on',+b.getAttribute('data-k')===k)});
+}
+function drawEl(el,ms,delay){
+ el.style.opacity=1;
+ return el.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:ms,delay:delay||0,fill:'both',easing:'ease-in-out'}).finished;
+}
+async function doStep(n,t){
+ var s=steps[n],ps=[];
+ s.els.forEach(function(el,k){ps.push(drawEl(el,s.ms,s.stagger*k))});
+ if(s.liquid&&liqEl)ps.push(liqEl.animate([{opacity:0},{opacity:1}],{duration:1200,fill:'forwards'}).finished);
+ await Promise.all(ps);
+ if(t!==token)return;
+ $('cnt').textContent='Étape '+(n+1)+' / '+steps.length;
+}
+async function run(){
+ if(busy)return;busy=true;var t=token;
+ try{
+  while(i<steps.length){
+   await doStep(i,t);if(t!==token)return;i++;
+   if(!auto)break;
+   await sleep(1000);if(t!==token)return;if(!auto)break;
+  }
+ }catch(e){return}
+ if(t!==token)return;
+ busy=false;
+ if(i>=steps.length){auto=false;setPlay();$('bNext').disabled=true;$('cnt').textContent='Dessin terminé : qu\u2019est-ce ?'}
+}
+$('bPlay').onclick=function(){if(i>=steps.length)return;auto=!auto;setPlay();if(auto)run()};
+$('bNext').onclick=function(){if(busy||i>=steps.length)return;auto=false;setPlay();run()};
+$('bReset').onclick=function(){build(cur)};
+$('bName').onclick=function(){var n=$('nom');var show=n.style.opacity!=='1';n.style.opacity=show?1:0;this.textContent=show?'Masquer le nom':'Révéler le nom'};
+document.querySelectorAll('.num').forEach(function(b){b.onclick=function(){build(+b.getAttribute('data-k'))}});
+build(0);
+</script>
+</body>
+</html>
